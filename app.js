@@ -19,6 +19,7 @@ const state = {
   accent: '',         // สีเน้นที่ผู้ใช้เลือกเอง ('' = ใช้ของธีม)
   apiKey: '',
   clientId: '',       // Google OAuth Client ID (ใส่ในตั้งค่า หรือกำหนดใน config.js)
+  full: false,        // โหมดขยายเครื่องเล่นเต็มจอ
 };
 
 function load() {
@@ -513,6 +514,17 @@ function clearQueue() {
   $('seek').value = 0; setSeekFill(0); $('cur').textContent = '0:00'; $('dur').textContent = '0:00';
 }
 
+/* ───────── โหมดขยาย ───────── */
+function applyFull() {
+  document.body.classList.toggle('full', !!state.full);
+  $('icoExpand').toggleAttribute('hidden', !!state.full);
+  $('icoShrink').toggleAttribute('hidden', !state.full);
+  const b = $('fullBtn');
+  b.setAttribute('aria-pressed', String(!!state.full));
+  b.setAttribute('aria-label', state.full ? 'ย่อเครื่องเล่นกลับ' : 'ขยายเครื่องเล่นเต็มจอ');
+}
+function toggleFull() { state.full = !state.full; save(); applyFull(); }
+
 /* ───────── ธีม ───────── */
 function applyTheme() {
   const root = document.documentElement;
@@ -641,6 +653,7 @@ function bindVinyl() {
 function bindUi() {
   $('play').addEventListener('click', togglePlay);
   $('power').addEventListener('click', togglePlay);
+  $('fullBtn').addEventListener('click', toggleFull);
   $('armG').addEventListener('click', togglePlay);
   $('next').addEventListener('click', () => next(false));
   $('prev').addEventListener('click', prev);
@@ -716,6 +729,8 @@ function bindUi() {
     if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
     else if (e.code === 'ArrowRight') next(false);
     else if (e.code === 'ArrowLeft') prev();
+    else if (e.code === 'KeyF') toggleFull();
+    else if (e.code === 'Escape' && state.full) toggleFull();
   });
 }
 
@@ -723,6 +738,7 @@ function bindUi() {
 load();
 buildThemes();
 applyTheme();
+applyFull();
 bindUi();
 bindVinyl();
 renderNow(); renderList(); renderTransport();
