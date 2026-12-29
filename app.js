@@ -94,6 +94,10 @@ let player = null, playerReady = false;
 let playing = false;
 let wantPlay = false;       // ผู้ใช้สั่งเล่นแล้ว แต่เครื่องเล่นยังไม่เริ่ม
 let hintTimer = null;
+let adPlaying = false;      // YouTube กำลังเล่นโฆษณาก่อนเพลง (สถานะยังไม่เริ่ม แต่เวลาเดิน)
+let adSeenAt = -1e9, lastPollTime = 0;
+const HINT_TAP = 'แตะปุ่มเล่นบนจอนี้ 1 ครั้งเพื่อเริ่มเสียง';
+const HINT_AD = 'โฆษณาจาก YouTube — เพลงจะเริ่มต่อเอง';
 let errorStreak = 0;
 
 window.onYouTubeIframeAPIReady = () => {
@@ -168,7 +172,9 @@ function requestPlay() {
   // iPad บางครั้งต้องให้แตะที่ตัววิดีโอเองครั้งแรก จึงขึ้นคำแนะนำถ้ายังไม่เริ่มเล่น
   hintTimer = setTimeout(() => {
     const st = player.getPlayerState();
-    if (wantPlay && st !== YT.PlayerState.PLAYING && st !== YT.PlayerState.BUFFERING) $('hint').hidden = false;
+    if (wantPlay && !adPlaying && st !== YT.PlayerState.PLAYING && st !== YT.PlayerState.BUFFERING) {
+      $('hint').textContent = HINT_TAP; $('hint').hidden = false;
+    }
   }, 2200);
 }
 
@@ -186,7 +192,9 @@ function playIndex(i, autoplay = true) {
     clearTimeout(hintTimer);
     hintTimer = setTimeout(() => {
       const st = player.getPlayerState();
-      if (wantPlay && st !== YT.PlayerState.PLAYING && st !== YT.PlayerState.BUFFERING) $('hint').hidden = false;
+      if (wantPlay && !adPlaying && st !== YT.PlayerState.PLAYING && st !== YT.PlayerState.BUFFERING) {
+      $('hint').textContent = HINT_TAP; $('hint').hidden = false;
+    }
     }, 2500);
   } else {
     player.cueVideoById(state.queue[i].id);
@@ -565,7 +573,19 @@ function frame(ts) {
   if (ts - lastPoll > 250) {
     lastPoll = ts;
     if (playerReady && player.getDuration) {
-      const d = player.getDuration() || 0, c = player.getCurrentTime() || 0;
+      const d = player.getDuration() || 0;
+      let c = player.getCurrentTime() || 0;
+      // ระหว่างโฆษณา ตัวเล่นรายงานว่า "ยังไม่เริ่ม" (-1) แต่เวลาเดินอยู่
+      const st = player.getPlayerState ? player.getPlayerState() : 0;
+      if (wantPlay && st === -1 && c > 0.3 && c !== lastPollTime) adSeenAt = ts;
+      lastPollTime = c;
+      const ad = wantPlay && st === -1 && ts - adSeenAt < 1500;
+      if (ad !== adPlaying) {
+        adPlaying = ad;
+        if (ad) { clearTimeout(hintTimer); $('hint').textContent = HINT_AD; $('hint').hidden = false; }
+        else if ($('hint').textContent === HINT_AD) $('hint').hidden = true;
+      }
+      if (adPlaying) c = 0;
       progress = d > 0 ? Math.min(1, c / d) : 0;
       if (!seeking) {
         $('seek').value = Math.round(progress * 1000);
