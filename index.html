@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="midnight">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Vinyl">
+<meta name="theme-color" content="#0f1115">
+<title>Vinyl</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- ───────── เครื่องเล่นแผ่นเสียง ───────── -->
+  <section class="deck-wrap">
+    <div class="deck" id="deck">
+      <div class="platter"></div>
+
+      <div class="vinyl" id="vinyl" role="button" aria-label="แผ่นเสียง แตะเพื่อเล่นหรือหยุด ลากหมุนเพื่อกรอเพลง">
+        <div class="disc" id="disc">
+          <div class="label" id="label">
+            <img id="labelImg" alt="" hidden>
+            <span class="label-text">VINYL</span>
+          </div>
+        </div>
+        <div class="sheen"></div>
+        <div class="spindle"></div>
+      </div>
+
+      <svg class="arm" viewBox="0 0 600 500" aria-hidden="true">
+        <circle cx="520" cy="80" r="46" class="arm-base"/>
+        <circle cx="520" cy="80" r="33" class="arm-base-in"/>
+        <rect x="480" y="296" width="20" height="24" rx="5" class="arm-rest"/>
+        <g id="armG" transform="rotate(6.3 520 80)">
+          <rect x="504" y="14" width="32" height="42" rx="7" class="arm-weight"/>
+          <line x1="520" y1="48" x2="520" y2="352" class="arm-tube"/>
+          <circle cx="520" cy="80" r="17" class="arm-pivot"/>
+          <circle cx="520" cy="80" r="6" class="arm-pivot-dot"/>
+          <g transform="rotate(12 520 350)">
+            <rect x="508" y="344" width="24" height="48" rx="5" class="arm-shell"/>
+            <rect x="530" y="356" width="20" height="6" rx="3" class="arm-lift"/>
+            <rect x="513" y="384" width="14" height="6" rx="2" class="arm-stylus"/>
+          </g>
+        </g>
+      </svg>
+
+      <button class="power" id="power" aria-label="เริ่ม / หยุด">
+        <span class="led" id="led"></span>
+        <span class="power-text">START · STOP</span>
+      </button>
+      <div class="badge">33⅓ RPM</div>
+    </div>
+    <p class="deck-tip">แตะแผ่นเพื่อเล่น/หยุด · ลากหมุนแผ่นเพื่อกรอเพลง</p>
+  </section>
+
+  <!-- ───────── แผงควบคุม ───────── -->
+  <section class="panel">
+    <header class="top">
+      <h1>Vinyl</h1>
+      <button class="icon-btn" id="openSettings" aria-label="ตั้งค่า">
+        <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.500 7.500 0 0 0-1.700-1L14.900 3.500h-4L10.500 6a7.500 7.500 0 0 0-1.700 1l-2.400-1-2 3.400L6.400 11a7.600 7.600 0 0 0 0 2l-2 1.600 2 3.400 2.400-1c.5.400 1.100.700 1.700 1l.4 2.500h4l.4-2.500c.6-.300 1.200-.600 1.700-1l2.400 1 2-3.400-2-1.600ZM12.900 15.500a3.500 3.500 0 1 1 0-7 3.500 3.500 0 0 1 0 7Z"/></svg>
+      </button>
+    </header>
+
+    <div class="now">
+      <div class="now-title" id="title">ยังไม่มีเพลง</div>
+      <div class="now-artist" id="artist">เลือกเพลงจากคลังของฉัน หรือค้นหาด้านล่าง</div>
+    </div>
+
+    <div class="progress">
+      <input type="range" id="seek" min="0" max="1000" value="0" step="1" aria-label="ตำแหน่งเพลง">
+      <div class="times"><span id="cur">0:00</span><span id="dur">0:00</span></div>
+    </div>
+
+    <div class="controls">
+      <button class="ctl small" id="shuffle" aria-label="สุ่มเพลง" aria-pressed="false">
+        <svg viewBox="0 0 24 24" width="22" height="22"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 7h3.500c2 0 3.300 1 4.400 2.700l2.200 4.600C14.200 16 15.500 17 17.500 17H21M21 17l-3-3M21 17l-3 3M3 17h3.500c1.300 0 2.300-.400 3.100-1.200M21 7h-3.500c-1.300 0-2.300.400-3.100 1.200M21 7l-3-3M21 7l-3 3"/></svg>
+      </button>
+      <button class="ctl" id="prev" aria-label="เพลงก่อนหน้า">
+        <svg viewBox="0 0 24 24" width="28" height="28"><path fill="currentColor" d="M6 5h2v14H6zM20 5.500v13L9.500 12z"/></svg>
+      </button>
+      <button class="ctl main" id="play" aria-label="เล่น / หยุด">
+        <svg id="icoPlay" viewBox="0 0 24 24" width="34" height="34"><path fill="currentColor" d="M8 5v14l11-7z"/></svg>
+        <svg id="icoPause" viewBox="0 0 24 24" width="34" height="34" hidden><path fill="currentColor" d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>
+      </button>
+      <button class="ctl" id="next" aria-label="เพลงถัดไป">
+        <svg viewBox="0 0 24 24" width="28" height="28"><path fill="currentColor" d="M16 5h2v14h-2zM4 5.500v13L14.500 12z"/></svg>
+      </button>
+      <button class="ctl small" id="repeat" aria-label="เล่นซ้ำ" aria-pressed="false">
+        <svg viewBox="0 0 24 24" width="22" height="22"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M17 3l3 3-3 3M20 6H8a4 4 0 0 0-4 4v1M7 21l-3-3 3-3M4 18h12a4 4 0 0 0 4-4v-1"/></svg>
+        <span class="rep-one" id="repOne" hidden>1</span>
+      </button>
+    </div>
+
+    <div class="screen">
+      <div class="screen-inner"><div id="yt"></div></div>
+      <div class="screen-hint" id="hint" hidden>แตะปุ่มเล่นบนจอนี้ 1 ครั้งเพื่อเริ่มเสียง</div>
+    </div>
+
+    <form class="add" id="addForm" autocomplete="off">
+      <input type="text" id="addInput" inputmode="url" enterkeyhint="go"
+             placeholder="ค้นหาเพลง หรือวางลิงก์" aria-label="วางลิงก์หรือค้นหา">
+      <button type="submit" id="addBtn">ไป</button>
+    </form>
+
+    <div class="list-head">
+      <div class="tabs" id="tabs" role="tablist">
+        <button type="button" class="tab" id="tabQueue" data-view="queue" role="tab" aria-selected="true">คิวเพลง</button>
+        <button type="button" class="tab" data-view="library" role="tab" aria-selected="false">คลังของฉัน</button>
+      </div>
+      <span id="listTitle" hidden></span>
+      <button class="link-btn" id="listAction" hidden>ล้างคิว</button>
+    </div>
+    <div class="list" id="list"></div>
+  </section>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+<div class="helper" id="helper" aria-hidden="true"></div>
+
+<!-- ───────── ตั้งค่า ───────── -->
+<dialog id="settings">
+  <form method="dialog" class="sheet">
+    <div class="sheet-head">
+      <h2>ตั้งค่า</h2>
+      <button class="icon-btn" value="close" aria-label="ปิด">✕</button>
+    </div>
+
+    <h3>ธีม</h3>
+    <div class="themes" id="themes"></div>
+    <label class="row">
+      <span>สีเน้น (เลือกเอง)</span>
+      <span class="row-right">
+        <input type="color" id="accent" value="#ff7a3d">
+        <button type="button" class="link-btn" id="accentReset">คืนค่า</button>
+      </span>
+    </label>
+
+    <h3>บัญชี Google (สำหรับคลังของฉันและการค้นหา)</h3>
+    <div class="row">
+      <span id="accountStatus">ยังไม่ได้เชื่อมต่อ</span>
+      <button type="button" class="link-btn" id="signOut" hidden>ออกจากระบบ</button>
+    </div>
+    <input type="text" id="clientId" class="field" placeholder="Google Client ID (ลงท้าย .apps.googleusercontent.com)" autocapitalize="off" autocorrect="off" spellcheck="false">
+    <p class="note">แอปขอสิทธิ์แบบอ่านอย่างเดียว และเก็บข้อมูลไว้ในเครื่องนี้เท่านั้น</p>
+
+    <h3>API key สำรอง (ไม่บังคับ)</h3>
+    <p class="note">
+      ถ้าเชื่อมต่อบัญชี Google แล้วไม่ต้องใส่ก็ได้ key นี้ช่วยให้ค้นหาได้ต่อเนื่อง
+      แม้การเชื่อมต่อ (ครั้งละ 1 ชั่วโมง) หมดอายุ
+    </p>
+    <input type="text" id="apiKey" class="field" placeholder="AIza…" autocapitalize="off" autocorrect="off" spellcheck="false">
+    <details class="note">
+      <summary>วิธีขอ key (ฟรี ประมาณ 3 นาที)</summary>
+      <ol>
+        <li>เปิด console.cloud.google.com แล้วสร้างโปรเจกต์ใหม่</li>
+        <li>เมนู APIs &amp; Services → Library → เปิดใช้ “YouTube Data API v3”</li>
+        <li>เมนู Credentials → Create credentials → API key</li>
+        <li>คัดลอก key มาวางในช่องด้านบน</li>
+      </ol>
+      key ถูกเก็บไว้ในเครื่องนี้เท่านั้น และใช้ค้นหาได้ราว 100 ครั้งต่อวัน
+    </details>
+
+    <button class="primary" value="close">เสร็จสิ้น</button>
+  </form>
+</dialog>
+
+<script src="config.js"></script>
+<script src="library.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
